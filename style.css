@@ -1,0 +1,391 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --x-color: #ff6b6b;
+  --o-color: #4ecdc4;
+  --bg-dark: #1a1a2e;
+  --bg-mid: #16213e;
+  --bg-light: #0f3460;
+  --cell-bg: rgba(255, 255, 255, 0.03);
+  --cell-border: rgba(255, 255, 255, 0.08);
+  --text: #e8e8e8;
+  --text-dim: rgba(255, 255, 255, 0.5);
+  --glow-x: rgba(255, 107, 107, 0.4);
+  --glow-o: rgba(78, 205, 196, 0.4);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-dark);
+  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-light) 100%);
+  font-family: 'Outfit', sans-serif;
+  color: var(--text);
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 40%, rgba(255, 107, 107, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 60%, rgba(78, 205, 196, 0.05) 0%, transparent 50%);
+  animation: bgPulse 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bgPulse {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-2%, -2%) scale(1.05); }
+}
+
+.container {
+  text-align: center;
+  z-index: 1;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--x-color), var(--o-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -1px;
+}
+
+.status {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  height: 2rem;
+  transition: all 0.3s ease;
+}
+
+.status.x-turn {
+  color: var(--x-color);
+  text-shadow: 0 0 20px var(--glow-x);
+}
+
+.status.o-turn {
+  color: var(--o-color);
+  text-shadow: 0 0 20px var(--glow-o);
+}
+
+.status.winner-x {
+  color: var(--x-color);
+  text-shadow: 0 0 30px var(--glow-x);
+  animation: winPulse 0.6s ease-in-out infinite alternate;
+}
+
+.status.winner-o {
+  color: var(--o-color);
+  text-shadow: 0 0 30px var(--glow-o);
+  animation: winPulse 0.6s ease-in-out infinite alternate;
+}
+
+.status.draw {
+  color: var(--text-dim);
+}
+
+@keyframes winPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 340px;
+  height: 340px;
+  margin: 0 auto 2rem;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 20px;
+  border: 1px solid var(--cell-border);
+  backdrop-filter: blur(10px);
+}
+
+.cell {
+  position: relative;
+  background: var(--cell-bg);
+  border-radius: 12px;
+  border: 1px solid var(--cell-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 800;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.cell:hover:not(.taken) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: scale(1.03);
+}
+
+.cell:active:not(.taken) {
+  transform: scale(0.97);
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+.cell .mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* X mark - drawn with two crossing lines */
+.cell .mark.x-mark {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.cell .mark.x-mark::before,
+.cell .mark.x-mark::after {
+  content: '';
+  position: absolute;
+  width: 60%;
+  height: 4px;
+  background: var(--x-color);
+  border-radius: 3px;
+  box-shadow: 0 0 15px var(--glow-x);
+}
+
+.cell .mark.x-mark::before {
+  transform: rotate(45deg);
+  animation: drawLine 0.3s ease-out 0.1s both;
+}
+
+.cell .mark.x-mark::after {
+  transform: rotate(-45deg);
+  animation: drawLine 0.3s ease-out 0.2s both;
+}
+
+@keyframes drawLine {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 60%;
+    opacity: 1;
+  }
+}
+
+/* O mark - drawn as a circle */
+.cell .mark.o-mark {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.cell .mark.o-mark::before {
+  content: '';
+  position: absolute;
+  width: 55%;
+  height: 55%;
+  border: 4px solid var(--o-color);
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--glow-o), inset 0 0 15px rgba(78, 205, 196, 0.1);
+  animation: drawCircle 0.4s ease-out 0.1s both;
+}
+
+@keyframes drawCircle {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.cell.winning-cell {
+  animation: winCellGlow 0.8s ease-in-out infinite alternate;
+}
+
+.cell.winning-cell.x-cell {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.3);
+}
+
+.cell.winning-cell.o-cell {
+  background: rgba(78, 205, 196, 0.1);
+  border-color: rgba(78, 205, 196, 0.3);
+}
+
+@keyframes winCellGlow {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+/* Win line overlay */
+.win-line {
+  position: absolute;
+  background: linear-gradient(90deg, var(--line-color), var(--line-color));
+  border-radius: 4px;
+  z-index: 10;
+  opacity: 0;
+  animation: lineAppear 0.5s ease-out forwards;
+  box-shadow: 0 0 20px var(--line-glow);
+}
+
+@keyframes lineAppear {
+  from {
+    opacity: 0;
+    transform: var(--line-transform-from);
+  }
+  to {
+    opacity: 1;
+    transform: var(--line-transform-to);
+  }
+}
+
+.scoreboard {
+  display: flex;
+  justify-content: center;
+  gap: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.score-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.score-value {
+  font-size: 2rem;
+  font-weight: 800;
+  transition: transform 0.3s ease;
+}
+
+.score-value.bump {
+  animation: scoreBump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scoreBump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.x-color { color: var(--x-color); }
+.o-color { color: var(--o-color); }
+.draw-color { color: var(--text-dim); }
+
+.reset-btn {
+  padding: 0.8rem 2.5rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.reset-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.reset-btn:active {
+  transform: translateY(0);
+}
+
+#confetti {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Board shake on draw */
+.board.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-5px) rotate(-0.5deg); }
+  80% { transform: translateX(5px) rotate(0.5deg); }
+}
+
+/* Cell ripple effect on click */
+.cell .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(0);
+  animation: ripple 0.5s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
